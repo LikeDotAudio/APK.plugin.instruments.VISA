@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — INSTRUMENTS |
+| [INTERFACES.md](INTERFACES.md) | APK.plugin.instruments.VISA — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — INSTRUMENTS |
 <!-- /wiki:index -->
