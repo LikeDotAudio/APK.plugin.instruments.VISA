@@ -17,7 +17,7 @@ INSTRUMENT.<Family>/               its own repository (submodule): LikeDotAudio/
   gui/<Family>.cad.json .probe.json .dxf
   <Model>/<Model>.gui             per-model GUI
   <Model>/<Model>.api.json        generated API spec (service = inbound, transport = outbound)
-  <Model>/<Model>.komand          command table (16 models)
+  <Model>/<Model>.komand          command table (18 models)
   <Model>/commands_tree.md        generated SCPI tree of that table
 _komand/
   knownDevices.json               *IDN? catalogue; compiled into PLUGIN.VISA through the crate below
@@ -31,6 +31,12 @@ _komand/
   komands.cad.json, komands.dxf, monitor.json
 _datasets/                        Instrument functions.csv/.xlsx, spectrum_presets.json
 ```
+
+## Source of the files
+
+The BIM part of a model (`DATABASE.server.BIM/SRC/library/<maker>/<model>.bim.json`) holds its panel, its command set and the family roles (ROAD-3565). `generate_panels.py` writes them here. A model in `thing.json` `no_box` has no part and is authored here. `generate_panels.py --check` compares the two; on the date of this page it lists nine files of this library (the screenshot in the [manual](MANUAL.md)).
+
+The other checks of `_komand/check.sh` not named below: `expand_selectors.py --check`, `check_grab.py --check`, `scpi_paths.py --check`.
 
 ## Who reads it
 

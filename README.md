@@ -2,12 +2,14 @@
 
 **Wiki:** [Documentation/README.md](Documentation/README.md) — principles, architecture, delivery.
 
-The instrument library — bench panel templates by family, and the KOMAND definition tree: 13 families, 181 models, 16 of them with a `<Model>.komand` command table.
+**Start here:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Development ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
+
+The instrument library — bench panel templates by family, and the KOMAND definition tree: 14 families, 185 models, 18 of them with a `<Model>.komand` command table.
 
 | | |
 |---|---|
 | **Recipe** | none — data, not a container: other stacks read it or copy it in |
-| **Source** | this repository (https://github.com/LikeDotAudio/APK.plugin.instruments.VISA.git) — `INSTRUMENT.{Counter,DAQ,DMM,Distortion,Generator,LCR,Load,Oscilloscope,Power,Router,SMU,Spectrum,VNA}` families (see *Layout* below), `manifest.json`, `_komand/` (`knownDevices.json`, `ports.json`, `CommandList.csv`/`.xlsx`, the generators), `_datasets/`. No binary crate: the stub `SRC/` (`apkaudio-plugin-instruments-visa`, which only printed its name) was removed under the no-dead-code rule (LOOSE-stub-crates); the one crate here is `_komand/`'s `apkaudio-known-devices` |
+| **Source** | this repository (https://github.com/LikeDotAudio/APK.plugin.instruments.VISA.git) — `INSTRUMENT.{Counter,DAQ,DMM,Distortion,Generator,LCR,Load,Oscilloscope,Power,Router,SMU,Spectrum,TestSet,VNA}` families (see *Layout* below), `manifest.json`, `_komand/` (`knownDevices.json`, `ports.json`, `CommandList.csv`/`.xlsx`, the generators), `_datasets/`. No binary crate: the stub `SRC/` (`apkaudio-plugin-instruments-visa`, which only printed its name) was removed under the no-dead-code rule (LOOSE-stub-crates); the one crate here is `_komand/`'s `apkaudio-known-devices` |
 | **Used by** | `PLUGINS/PLUGIN.VISA` (it compiles `_komand/knownDevices.json` in through the `apkaudio-known-devices` crate at `_komand/Cargo.toml`, named by git rev from this repository); `NODE.BareMetal/Docker/Dockerfile` copies this whole folder to `/app/Instruments`, where the orchestrator stamps one panel per discovered instrument and `AUDIO.komand` reads the command tables (`KOMAND_REPO_PATH=/app/Instruments`); `WEB.OsApi` (`os_roots.komand_library()`) |
 
 ---
@@ -111,8 +113,8 @@ port = 15000 + family_index * 100 + model_index
 ```
 
 `family_index` is the digit in front of the class's `tab` in `manifest.json`;
-`model_index` is its position in the family's sorted model list. 181 models
-occupy **15000–16207** in 100-wide lanes, clear of everything the system
+`model_index` is its position in the family's sorted model list. 185 models
+occupy **15000–16303** in 100-wide lanes, clear of everything the system
 already holds (1883-1885, 3221, 5000/5001, 5004, 5007/5008, 5024/5025,
 5101-5106, 5201, 5301-5306, 5353, 5683, 5959-5970, 8009, 8080/8081, 8100,
 9000, 9001-9003).
@@ -135,16 +137,16 @@ All from this folder; measured 2026-10-30.
 ```bash
 python3 _komand/generate_device_apis.py      # every <Model>.api.json + _komand/ports.json — re-running changes nothing today
 _komand/check.sh                                 # THE check: everything below + schemas + unit tests + cargo test
-python3 _komand/generate_device_apis.py --check   # writes nothing; 181 specs across 13 families, 0 out of date;
+python3 _komand/generate_device_apis.py --check   # writes nothing; 185 specs across 14 families, 0 out of date;
                                                  # also families.json, .gui = knownDevices.json, JSON Schemas
-python3 _komand/schema_check.py                  # every file against _komand/schemas/ (384 files)
+python3 _komand/schema_check.py                  # every file against _komand/schemas/ (412 files)
 python3 _komand/sort_komands.py --check      # 0 tables out of order
 # the command-table tooling lives in the KOMAND binary:
-cd ../AUDIO.komand && cargo run -- check-tables      # 3 771 commands, 16 models
+cd ../AUDIO.komand && cargo run -- check-tables      # 6 110 table rows, 18 models
 cd _komand && cargo test                    # apkaudio-known-devices builds alone (its own workspace)
 ```
 
-The generated reports are current: in `AUDIO.komand`, `cargo run -- build-list --check` and `build-trees --check` both pass (the 16 `commands_tree.md` are tracked).
+The generated reports are current: in `AUDIO.komand`, `cargo run -- build-list --check` and `build-trees --check` both pass (the `commands_tree.md` are tracked).
 
 The two Python `--check`s run from the root as `./.apk.scripts/check.sh instruments` (a default lane). It fails when the families and `manifest.json` diverge in either direction, when a generated `<Model>.api.json` or `ports.json` is stale, or when a table is out of order.
 
